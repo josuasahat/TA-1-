@@ -1,0 +1,75 @@
+{
+ "K": 4,
+ "metrik": {
+  "accuracy": 0.9903546981953951,
+  "precision_macro": 0.9815743544992557,
+  "recall_macro": 0.9762146847366808,
+  "f1_macro": 0.9788559816159353,
+  "f1_macro_cv": 0.9756982869730468
+ },
+ "best_params": {
+  "rf__max_depth": "None",
+  "rf__max_features": "sqrt",
+  "rf__min_samples_leaf": 1,
+  "rf__min_samples_split": 2,
+  "rf__n_estimators": 200
+ },
+ "n_baris_awal": 17135,
+ "n_nasabah": 16068,
+ "tanggal_referensi": "2026-11-20",
+ "fitur_num": [
+  "USIA",
+  "SALDO_MENGENDAP",
+  "RATA_MUTASI_KREDIT",
+  "LAMA_NASABAH",
+  "FREKUENSI_TRANSAKSI",
+  "RASIO_SALDO_MUTASI",
+  "JUMLAH_REKENING",
+  "PUNYA_NO_HP"
+ ],
+ "fitur_kat": [
+  "JENIS_KELAMIN",
+  "KELOMPOK_MITRA",
+  "PRODUCT_CODE",
+  "NAMA_OUTLET"
+ ],
+ "pilihan_kat": {
+  "JENIS_KELAMIN": [
+   "FEMALE",
+   "MALE"
+  ],
+  "KELOMPOK_MITRA": [
+   "ASABRI",
+   "DANA PENSIUN LAINNYA",
+   "DANA PENSIUN PERKEBUNAN",
+   "LAINNYA",
+   "TASPEN",
+   "Tidak diketahui"
+  ],
+  "PRODUCT_CODE": [
+   "SF",
+   "TA",
+   "TJ",
+   "TT",
+   "TX"
+  ],
+  "NAMA_OUTLET": [
+   "BALIGE",
+   "KISARAN",
+   "PADANG SIDEMPUAN",
+   "PEMATANG SIANTAR",
+   "RANTAU PRAPAT",
+   "SIBOLGA",
+   "TEBING TINGGI"
+  ]
+ },
+ "silhouette": 0.382666043767622,
+ "dbi": 1.0113805584711748,
+ "nama_segmen": {
+  "1": "Segmen 1",
+  "2": "Segmen 2",
+  "3": "Segmen 3",
+  "4": "Segmen 4"
+ },
+ "versi_sklearn": "1.7.2"
+}
