@@ -1,0 +1,10 @@
+# Versi dikunci agar model (model_rf.joblib) yang dilatih dengan train.py
+# terbaca dengan versi scikit-learn yang sama di server deployment.
+streamlit==1.68.0
+plotly==6.9.0
+pandas==2.3.3
+numpy==2.3.5
+scikit-learn==1.7.2
+joblib==1.5.2
+matplotlib==3.10.8
+openpyxl==3.1.5
