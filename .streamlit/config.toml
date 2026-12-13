@@ -1,0 +1,16 @@
+# Salinan dari dashboard-segmentasi-pensiun-btn/.streamlit/config.toml.
+# Streamlit Community Cloud membaca tema dari .streamlit/ di root repo, jadi kedua file ini harus sama.
+[theme]
+base = "light"
+primaryColor = "#1452CC"
+backgroundColor = "#F2F5F9"
+secondaryBackgroundColor = "#E7EEFA"
+textColor = "#0F2744"
+borderColor = "#D8E0EA"
+baseRadius = "medium"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+maxUploadSize = 50

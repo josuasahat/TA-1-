@@ -1,0 +1,22 @@
+# --- Data mentah & kunci pseudonim: JANGAN pernah di-commit ---
+data/*
+!data/.gitkeep
+rahasia/
+KUNCI_PSEUDONIM_RAHASIA*.csv
+*.xlsx
+*.xls
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Lain-lain ---
+.DS_Store
+*.log
+cloudflared
