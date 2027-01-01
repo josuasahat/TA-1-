@@ -1,87 +1,24 @@
-# Dashboard Segmentasi & Prioritas Layanan Nasabah Pensiun
+# Dasbor segmentasi nasabah pensiun
 
-**Bank BTN KC Pematang Siantar · K-Means + Random Forest + SAW (tahap *Deployment* CRISP-DM)**
+Aplikasi Streamlit menampilkan ringkasan analisis, profil segmen, evaluasi model dan kepentingan fitur, prioritas layanan SAW, serta simulasi klasifikasi nasabah.
 
-Dashboard analitis Streamlit yang menyajikan hasil segmentasi nasabah pensiun, variabel penentu segmen,
-matriks prioritas layanan (SAW), dan simulasi penempatan nasabah. Repositori ini disiapkan untuk
-di-*deploy* langsung dari GitHub ke **Streamlit Community Cloud** (gratis), jadi dashboard punya link tetap
-dan tidak bergantung pada sesi Colab atau cloudflared.
+## Menjalankan aplikasi
 
-## Struktur
+Jalankan perintah ini dari folder yang berisi app.py menggunakan Python 3.12.
 
-```
-├── app.py                       # dashboard Streamlit (5 halaman)
-├── train.py                     # pipeline analisis: data → K-Means → Random Forest → artefak
-├── requirements.txt             # versi pustaka (dikunci agar model terbaca di server)
-├── .streamlit/config.toml       # tema warna dashboard
-├── artefak/                     # hasil train.py, dibaca dashboard (di-commit ke GitHub)
-├── data/                        # taruh DATASET_RAW_CORE_BANKING.xlsx di sini (diabaikan git)
-├── rahasia/                     # kunci pseudonim ID ↔ CIF (dibuat train.py, diabaikan git)
-└── notebooks/latih_model_colab.ipynb   # menjalankan train.py di Google Colab
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-## Alur kerja
+Jalur aplikasi dari akar repositori adalah `dashboard-segmentasi-pensiun-btn/app.py`. Pertahankan versi scikit-learn yang dipakai saat pelatihan. Gunakan hanya model yang tepercaya.
 
-```
-DATASET_RAW_CORE_BANKING.xlsx ──► train.py ──► artefak/ ──► git push ──► Streamlit Cloud (link publik)
-        (tidak di-commit)                    (di-commit)
-```
+## Membaca hasil
 
-### 1. Buat artefak model
+Nomor segmen mengikuti jumlah anggota. Urutan prioritas layanan dihitung terpisah dengan metode SAW dan dapat berubah ketika bobot diubah. Label pada `segmen.py` mendeskripsikan ciri kelompok. Untuk hasil penelitian ini, S1 adalah Nasabah Senior, S2 Nasabah Relatif Muda, S3 Saldo Mengendap Tinggi dan S4 Mutasi Kredit Tinggi. Tinjau kembali label setelah pelatihan ulang. Probabilitas prediksi pada simulasi berlaku untuk profil yang dimasukkan. Akurasi pengujian mengukur kecocokan dengan label klaster pada keseluruhan data uji.
 
-**Pilihan A, di komputer sendiri** (Python 3.12):
+## Pengelolaan data
 
-```bash
-pip install -r requirements.txt
-```
+Versi publik menggunakan ringkasan per segmen dan model yang sudah tersedia. Rincian outlet, kuartil dan komposisi kategori hanya tampil jika tersedia rekap tambahan di lingkungan privat. Gunakan profil fiktif saat simulasi. Hindari mengunggah data individu, kunci pseudonim, rekap kelompok kecil, atau hasil pelatihan ke repositori publik. Berkas yang dikeluarkan dari versi aktif dapat tetap ada dalam riwayat Git.
 
-```bash
-python train.py data/DATASET_RAW_CORE_BANKING.xlsx
-```
-
-Tambahkan `--cepat` untuk grid hyperparameter kecil (uji cepat). Pencarian lengkap (162 konfigurasi × 5 *fold*) memakan sekitar 10–30 menit.
-
-**Pilihan B, di Google Colab:** buka `notebooks/latih_model_colab.ipynb`, isi `REPO_URL`, lalu `Runtime → Run all`.
-Unduh `artefak.zip`, ekstrak, lalu unggah isinya ke folder `artefak/` di GitHub (*Add file → Upload files*).
-
-Konfigurasi penelitian (tanggal referensi, rentang k, `K_TERPILIH`, `NAMA_SEGMEN`, dll.) ada di bagian atas `train.py`.
-
-Nama segmen yang tampil di dashboard diatur lewat `NAMA_SEGMEN` di bagian atas `app.py` (tidak perlu melatih ulang model). Nomor segmen mengikuti urutan ukuran (Segmen 1 = terbesar). Jika model dilatih ulang dengan data lain, periksa lagi apakah nama masih cocok dengan profilnya.
-
-### 2. Push ke GitHub
-
-```bash
-git add artefak && git commit -m "Perbarui artefak model"
-```
-
-```bash
-git push
-```
-
-### 3. Deploy ke Streamlit Community Cloud (sekali saja)
-
-1. Masuk ke [share.streamlit.io](https://share.streamlit.io) dengan akun GitHub.
-2. Klik **Create app → Deploy a public app from GitHub**.
-3. Pilih repositori ini, branch `main`, *main file path* `app.py`.
-4. Di **Advanced settings**, pilih Python **3.12**.
-5. Klik **Deploy**. Link `https://<nama-app>.streamlit.app` akan aktif dalam beberapa menit.
-
-Setiap kali ada `git push` (misalnya artefak baru), Streamlit Cloud memperbarui dashboard secara otomatis.
-
-## Privasi data
-
-- Data mentah (`*.xlsx`) dan `KUNCI_PSEUDONIM_RAHASIA.csv` **tidak pernah** masuk ke GitHub (lihat `.gitignore`).
-- `artefak/data_segmen.csv` berisi data tingkat nasabah yang **sudah dianonimkan** (ID samaran `NSB-xxxxx`), tetapi tetap memuat usia, saldo, dan outlet.
-  Karena itu, **gunakan repositori private** di GitHub. Streamlit Community Cloud mendukung repositori private, dan aksesnya dapat dibatasi
-  ke email tertentu lewat **Settings → Sharing** pada aplikasi.
-
-## Catatan teknis
-
-- `model_rf.joblib` hanya bisa dibaca dengan versi scikit-learn yang sama dengan saat pelatihan. Karena itu versi pustaka dikunci di
-  `requirements.txt`, dan dashboard menampilkan peringatan bila versinya berbeda. Selalu latih model dengan `requirements.txt` yang sama.
-- Batas ukuran file GitHub adalah 100 MB. Model disimpan dengan kompresi sehingga biasanya jauh di bawah batas itu.
-- Menjalankan dashboard secara lokal:
-
-```bash
-streamlit run app.py
-```
+Pelatihan ulang bersifat opsional. Jalankan `python train.py "data/Dataset Bank.xlsx"` hanya di lingkungan privat yang diizinkan. Proses ini mengganti model dan tabel setempat. Jangan mengunggah seluruh folder artefak atau arsip keluaran notebook ke GitHub.

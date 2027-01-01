@@ -8,11 +8,12 @@ Pemakaian:
     python train.py DATASET_RAW_CORE_BANKING.xlsx --cepat    # grid kecil untuk uji cepat
 
 Hasil:
-    artefak/                         -> di-commit ke GitHub, dibaca dashboard (data sudah dianonimkan)
+    artefak/                         -> hasil lokal, periksa izin pemilik data sebelum membagikan
     rahasia/KUNCI_PSEUDONIM_RAHASIA.csv -> JANGAN di-commit (sudah diabaikan .gitignore)
 """
 import argparse, os, json, warnings
 import joblib
+from agregat import simpan_agregat
 import numpy as np, pandas as pd
 import sklearn
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -39,7 +40,7 @@ K_RANGE           = range(2, 11)     # k = 2 sampai 10 (Bab III)
 K_TERPILIH        = None             # None = otomatis (silhouette tertinggi); isi angka untuk menetapkan k sendiri
 ARI_SEEDS         = [0, 1, 2, 3, 4]  # random_state pembanding untuk uji stabilitas (ARI)
 CLASS_WEIGHT      = None             # isi "balanced" bila ukuran segmen sangat tidak seimbang
-NAMA_SEGMEN       = {}               # contoh: {1: "Pensiunan aktif bersaldo tinggi", 2: "..."} (diisi setelah profiling)
+from segmen import NAMA_SEGMEN
 FOLDER_ARTEFAK    = os.path.join(ROOT, "artefak")
 FOLDER_RAHASIA    = os.path.join(ROOT, "rahasia")
 
@@ -61,6 +62,12 @@ def main(path_data, grid_lengkap=True):
                               "LAMA_MENJADI_NASABAH_TAHUN": "LAMA_NASABAH",
                               "FREKUENSI_TRANSAKSI_PER_BULAN": "FREKUENSI_TRANSAKSI"})
     NUM_RAW = ["SALDO_MENGENDAP", "RATA_MUTASI_KREDIT", "LAMA_NASABAH", "FREKUENSI_TRANSAKSI"]
+    if raw[["CIFBTN","ACCOUNT_NUMBER"]].isna().any().any():
+        raise ValueError("Ada kode CIF atau nomor rekening kosong.")
+    if (raw[["SALDO_MENGENDAP","RATA_MUTASI_KREDIT"]] <= 0).any().any() or raw[NUM_RAW].isna().any().any():
+        raise ValueError("Periksa data numerik. Saldo dan mutasi kredit harus positif.")
+    if raw.ACCOUNT_NUMBER.duplicated().any():
+        print("Perhatian! Nomor rekening berulang. Agregasi mengikuti proposal dengan menjumlahkan seluruh baris per CIF. Konfirmasikan unit data sebelum penggunaan operasional.")
     print("Ukuran data    :", raw.shape)
     print("CIF unik       :", raw["CIFBTN"].nunique())
     print("Rekening unik  :", raw["ACCOUNT_NUMBER"].nunique())
@@ -100,7 +107,7 @@ def main(path_data, grid_lengkap=True):
     df["RASIO_SALDO_MUTASI"] = df["SALDO_MENGENDAP"] / df["RATA_MUTASI_KREDIT"]
     df["USIA_DI_BAWAH_45"] = (df["USIA"] < 45).astype(int)   # ditandai untuk diverifikasi, tidak dihapus
 
-    # (d) anonimisasi: CIF diganti kode samaran; kunci disimpan terpisah dan TIDAK dibaca dashboard
+    # (d) pseudonimisasi: CIF diganti kode samaran; kunci disimpan terpisah dan TIDAK dibaca dashboard
     df = df.reset_index()
     df.insert(0, "ID_NASABAH", [f"NSB-{i:05d}" for i in range(1, len(df) + 1)])
     df[["ID_NASABAH", "CIFBTN"]].to_csv(os.path.join(FOLDER_RAHASIA, "KUNCI_PSEUDONIM_RAHASIA.csv"), index=False)
@@ -150,7 +157,8 @@ def main(path_data, grid_lengkap=True):
                                       JUMLAH_REKENING=("JUMLAH_REKENING", "mean"),
                                       PROPORSI_TANPA_HP=("PUNYA_NO_HP", lambda s: 1 - s.mean()))
     profil["PERSEN"] = profil["JUMLAH"] / profil["JUMLAH"].sum() * 100
-    profil["NAMA"] = [NAMA_SEGMEN.get(s, f"Segmen {s}") for s in profil.index]
+    label = NAMA_SEGMEN if set(profil.index)==set(NAMA_SEGMEN) else {}
+    profil["NAMA"] = [label.get(s, f"Segmen {s}") for s in profil.index]
     print(profil.round(2))
 
     pc = PCA(n_components=2, random_state=RANDOM_STATE).fit(Z)
@@ -197,7 +205,9 @@ def main(path_data, grid_lengkap=True):
     print(kriteria.round(3))
 
     F = lambda n: os.path.join(FOLDER_ARTEFAK, n)
-    df.to_csv(F("data_segmen.csv"), index=False)
+    simpan_agregat(raw,df,FOLDER_ARTEFAK,FITUR_CLUSTER,FITUR_KAT)
+    if os.path.exists(F("data_segmen.csv")):
+        print("Pindahkan data_segmen.csv versi lama ke lokasi privat sebelum membagikan hasil.")
     k_eval.to_csv(F("k_eval.csv"), index=False)
     ari.to_csv(F("ari.csv"), index=False)
     profil.to_csv(F("profil.csv"))

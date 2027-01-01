@@ -20,3 +20,10 @@ venv/
 .DS_Store
 *.log
 cloudflared
+
+# Data individu dan ringkasan tambahan hanya untuk penggunaan lokal
+**/data_segmen.csv
+artefak/audit.json
+artefak/kuartil.csv
+artefak/kategori.csv
+artefak/outlet.csv
